@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>WEB KELAS 7.9</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg-primary: #f4f7fc;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --text-primary: #1a1a2e;
+      --text-secondary: #4a4a6a;
+      --text-muted: #8888aa;
+      --border-color: #e2e8f0;
+      --shadow: 0 4px 20px rgba(0,0,0,0.05);
+      --radius: 16px;
+      --accent: #4f46e5;
+      --accent-light: #818cf8;
+      --online: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --sidebar-width: 240px;
+      --bottom-nav-height: 68px;
+    }
+    .dark {
+      --bg-primary: #0f0f1a;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #252540;
+      --text-primary: #f0f0ff;
+      --text-secondary: #c0c0e0;
+      --text-muted: #8888bb;
+      --border-color: #333355;
+      --shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.3s, color 0.3s;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    a { text-decoration:none; color:inherit; }
+    button { cursor:pointer; border:none; background:none; font-family:inherit; }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--text-muted); border-radius:8px; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      transition: transform 0.3s;
+    }
+    .sidebar .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding-left: 8px;
+    }
+    .sidebar .logo i { font-size:28px; }
+    .sidebar .logo span { color:var(--text-primary); }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-item i { width:22px; font-size:18px; text-align:center; }
+    .nav-item:hover { background:var(--bg-primary); color:var(--accent); }
+    .nav-item.active { background:var(--accent); color:white; }
+    .nav-item.active i { color:white; }
+    .nav-item .badge {
+      background: var(--danger);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: auto;
+      display: none;
+    }
+    .nav-item .badge.show { display: inline-block; }
+
+    .sidebar .user-card {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar .user-card img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--border-color);
+    }
+    .sidebar .user-card .info { flex:1; }
+    .sidebar .user-card .info .name { font-weight:600; font-size:14px; }
+    .sidebar .user-card .info .role { font-size:12px; color:var(--text-muted); }
+    .sidebar .user-card .online-dot { width:10px; height:10px; border-radius:50%; background:var(--online); display:inline-block; }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+      flex:1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-primary);
+    }
+    .page-container {
+      flex:1;
+      overflow-y: auto;
+      padding: 24px 32px 80px 32px;
+      transition: padding 0.3s;
+    }
+    @media (max-width:768px) { .page-container { padding:16px 16px 100px 16px; } }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom:0; left:0; right:0;
+      height: var(--bottom-nav-height);
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      padding: 0 8px;
+    }
+    .bottom-nav .nav-item {
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 12px;
+      font-size: 11px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      position: relative;
+    }
+    .bottom-nav .nav-item i { font-size:20px; width:auto; }
+    .bottom-nav .nav-item.active { color:var(--accent); background:transparent; }
+    .bottom-nav .nav-item.active i { color:var(--accent); }
+    .bottom-nav .nav-item .badge {
+      background: var(--danger);
+      color: white;
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 50%;
+      position: absolute;
+      top: -2px;
+      right: -4px;
+      display: none;
+    }
+    .bottom-nav .nav-item .badge.show { display: block; }
+
+    @media (max-width:768px) { .sidebar { display:none; } .bottom-nav { display:flex; } }
+
+    /* ===== PAGES ===== */
+    .page { display:none; animation: fadeUp 0.3s ease; }
+    .page.active { display:block; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    .page-title {
+      font-size:24px;
+      font-weight:700;
+      margin-bottom:20px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .page-title i { color:var(--accent); }
+
+    /* ===== ANIMASI MARQUEE ===== */
+    .marquee-text {
+      display: inline-block;
+      white-space: nowrap;
+      animation: slideMarquee 15s linear infinite;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 16px;
+    }
+    @keyframes slideMarquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-container {
+      overflow: hidden;
+      width: 100%;
+      background: var(--bg-card);
+      padding: 8px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      transition: background 0.3s, border 0.3s;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stat-card i { font-size:28px; color:var(--accent); }
+    .stat-card .info .label { font-size:13px; color:var(--text-muted); }
+    .stat-card .info .value { font-size:22px; font-weight:700; }
+
+    .flex-between { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .badge-priority { background:var(--danger); color:white; padding:2px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+    .badge-warning { background:var(--warning); color:#1a1a2e; }
+    .badge-success { background:var(--online); color:white; }
+
+    .input-field {
+      width:100%;
+      padding:12px 16px;
+      border-radius:12px;
+      border:1px solid var(--border-color);
+      background:var(--bg-primary);
+      color:var(--text-primary);
+      font-size:14px;
+      outline:none;
+      transition:0.2s;
+    }
+    .input-field:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,70,229,0.2); }
+    .btn-primary {
+      background:var(--accent);
+      color:white;
+      padding:10px 24px;
+      border-radius:12px;
+      font-weight:600;
+      transition:0.2s;
+    }
+    .btn-primary:hover { opacity:0.85; }
+    .btn-outline {
+      border:1px solid var(--border-color);
+      padding:10px 24px;
+      border-radius:12px;
+      font-weight:500;
+      color:var(--text-secondary);
+      transition:0.2s;
+      background:transparent;
+    }
+    .btn-outline:hover { background:var(--bg-primary); }
+    .btn-danger { background:var(--danger); color:white; padding:6px 14px; border-radius:8px; font-weight:600; }
+    .btn-danger:hover { opacity:0.8; }
+    .btn-success { background:var(--online); color:white; padding:6px 14px; border-radius:8px; font-weight:600; }
+    .btn-success:hover { opacity:0.8; }
+    .btn-sm { padding:4px 10px; font-size:12px; border-radius:6px; }
+
+    .empty-state { color:var(--text-muted); text-align:center; padding:40px 0; }
+    .empty-state i { font-size:48px; margin-bottom:12px; display:block; }
+
+    /* ===== LOGIN ===== */
+    #loginOverlay {
+      position:fixed; inset:0;
+      background:var(--bg-primary);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      flex-direction:column;
+      gap:20px;
+      padding:20px;
+    }
+    #loginOverlay .login-box {
+      background:var(--bg-card);
+      padding:40px 32px;
+      border-radius:var(--radius);
+      max-width:400px;
+      width:100%;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border-color);
+    }
+    #loginOverlay .login-box h1 {
+      font-size:28px;
+      font-weight:800;
+      margin-bottom:8px;
+      color:var(--accent);
+    }
+    #loginOverlay .login-box h1 i { margin-right:8px; }
+    #loginOverlay .login-box p { color:var(--text-secondary); margin-bottom:20px; }
+    #loginOverlay .login-box .input-group { margin-bottom:16px; }
+    #loginOverlay .login-box label { font-weight:500; display:block; margin-bottom:4px; }
+    #loginOverlay.hidden { display:none; }
+
+    /* ===== LOADING SCREEN ===== */
+    #loadingOverlay {
+      position:fixed; inset:0;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:10000;
+      flex-direction:column;
+      gap:24px;
+      padding:20px;
+      animation: fadeInLoading 0.6s ease;
+    }
+    #loadingOverlay.show { display:flex; }
+    @keyframes fadeInLoading {
+      0% { opacity:0; }
+      100% { opacity:1; }
+    }
+
+    .loading-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: pulseLogo 1.5s ease-in-out infinite;
+    }
+    .loading-logo i {
+      font-size: 52px;
+      color: #818cf8;
+      animation: spinLogo 4s linear infinite;
+    }
+    .loading-logo span {
+      font-size: 32px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: 1px;
+    }
+    .loading-logo span .accent { color: #818cf8; }
+
+    @keyframes spinLogo {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseLogo {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .loading-text {
+      color: rgba(255,255,255,0.7);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .loading-text .dots span {
+      display: inline-block;
+      animation: dotBounce 1.4s infinite;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .loading-text .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-text .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotBounce {
+      0%,80%,100% { transform: translateY(0); opacity:0.3; }
+      40% { transform: translateY(-8px); opacity:1; }
+    }
+
+    .loading-progress {
+      width: 280px;
+      max-width: 80%;
+      height: 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(129,140,248,0.2);
+    }
+    .loading-progress .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #818cf8, #c084fc, #818cf8);
+      background-size: 200% 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 200% 0%; }
+    }
+
+    .loading-percent {
+      color: rgba(255,255,255,0.5);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ===== WELCOME OVERLAY ===== */
+    #welcomeOverlay {
+      position:fixed; inset:0;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:10001;
+      flex-direction:column;
+      gap:16px;
+      color:white;
+      text-align:center;
+      padding:20px;
+    }
+    #welcomeOverlay.show { display:flex; }
+    #welcomeOverlay .welcome-title {
+      font-size: 42px;
+      font-weight: 800;
+      animation: fadeInScale 0.8s ease;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      line-height: 1.2;
+    }
+    #welcomeOverlay .welcome-sub {
+      font-size: 22px;
+      font-weight: 500;
+      animation: fadeInScale 0.8s ease 0.2s both;
+      opacity: 0.9;
+    }
+    #welcomeOverlay .welcome-emoji {
+      font-size: 48px;
+      animation: bounceEmoji 1s ease infinite;
+    }
+    @keyframes fadeInScale {
+      0% { opacity:0; transform:scale(0.8); }
+      100% { opacity:1; transform:scale(1); }
+    }
+    @keyframes bounceEmoji {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ===== TOAST ===== */
+    #toastContainer {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 360px;
+      width: 100%;
+    }
+    .toast {
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      animation: slideIn 0.4s ease;
+      border: 1px solid var(--border-color);
+    }
+    .toast .toast-title { font-weight: 600; font-size: 14px; }
+    .toast .toast-body { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.danger { border-left-color: var(--danger); }
+    @keyframes slideIn {
+      from { transform: translateX(60px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ===== CHAT ===== */
+    .chat-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .chat-toolbar .btn-outline { padding: 6px 14px; font-size: 12px; }
+    .chat-search {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 140px;
+    }
+    .chat-search input {
+      flex: 1;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-search input:focus { border-color: var(--accent); }
+
+    .chat-messages {
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      align-self: flex-start;
+      word-wrap: break-word;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .msg.self {
+      align-self: flex-end;
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .msg.pinned {
+      border: 2px solid var(--warning);
+      background: var(--bg-card);
+      order: -1 !important;
+    }
+    .msg.self.pinned { background: var(--accent); border-color: var(--warning); }
+    .msg .sender { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .msg.self .sender { color: rgba(255,255,255,0.8); }
+    .msg .time { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: right; }
+    .msg.self .time { color: rgba(255,255,255,0.7); }
+    .msg .msg-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .msg .msg-actions button {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      transition: 0.2s;
+    }
+    .msg .msg-actions button:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .msg.self .msg-actions button { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.3); }
+    .msg.self .msg-actions button:hover { background: white; color: var(--accent); border-color: white; }
+    .msg .reply-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-primary);
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      display: inline-block;
+      border-left: 3px solid var(--accent);
+    }
+    .msg.self .reply-badge { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); border-left-color: white; }
+    .msg.deleted { opacity: 0.5; font-style: italic; color: var(--text-muted); }
+    .msg .pin-badge {
+      background: var(--warning);
+      color: #1a1a2e;
+      font-size: 10px;
+      padding: 1px 8px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .msg .reactions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .msg .reactions span {
+      background: var(--bg-primary);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      transition: 0.2s;
+    }
+    .msg .reactions span:hover { background: var(--accent-light); color: white; }
+    .msg.self .reactions span { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); }
+    .msg.self .reactions span:hover { background: white; color: var(--accent); }
+    .msg.highlight { background: var(--warning) !important; color: #1a1a2e !important; }
+    .msg .msg-image {
+      max-width: 180px;
+      max-height: 200px;
+      border-radius: 12px;
+      margin-top: 4px;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+    }
+    .msg.self .msg-image { border-color: rgba(255,255,255,0.3); }
+
+    .chat-input-row {
+      display:flex; gap:10px; margin-top:12px; align-items:center;
+    }
+    .chat-input-row input { flex:1; padding:12px 16px; border-radius:24px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary); outline:none; font-size:14px; }
+    .chat-input-row input:focus { border-color:var(--accent); }
+    .chat-input-row button { background:var(--accent); color:white; width:44px; height:44px; border-radius:50%; font-size:18px; display:flex; align-items:center; justify-content:center; transition:0.2s; }
+    .chat-input-row button:hover { opacity:0.8; }
+    .chat-input-row .file-label {
+      background:var(--bg-primary);
+      border:1px solid var(--border-color);
+      width:44px;
+      height:44px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      cursor:pointer;
+      transition:0.2s;
+      color:var(--text-muted);
+    }
+    .chat-input-row .file-label:hover { background:var(--accent); color:white; border-color:var(--accent); }
+    .chat-input-row input[type="file"] { display:none; }
+
+    /* ===== SCHEDULE ===== */
+    .schedule-table { width:100%; border-collapse:collapse; font-size:14px; }
+    .schedule-table th { text-align:left; padding:10px 8px; border-bottom:2px solid var(--border-color); color:var(--text-muted); font-weight:600; }
+    .schedule-table td { padding:10px 8px; border-bottom:1px solid var(--border-color); }
+
+    /* ===== MEMBERS ===== */
+    .member-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:16px; }
+    .member-card {
+      background:var(--bg-card);
+      border-radius:var(--radius);
+      padding:16px;
+      text-align:center;
+      border:1px solid var(--border-color);
+      transition:0.2s;
+    }
+    .member-card img { width:64px; height:64px; border-radius:50%; object-fit:cover; background:var(--border-color); margin-bottom:8px; }
+    .member-card .name { font-weight:600; }
+    .member-card .role { font-size:12px; color:var(--text-muted); }
+    .member-card .badge { display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:600; background:var(--accent); color:white; margin-top:4px; }
+    .member-card .last-active { font-size:11px; color:var(--text-muted); margin-top:6px; }
+
+    /* ===== POLL ===== */
+    .poll-option { padding:10px 16px; border:1px solid var(--border-color); border-radius:12px; margin:6px 0; cursor:pointer; transition:0.2s; display:flex; justify-content:space-between; background:var(--bg-primary); }
+    .poll-option:hover { background:var(--accent-light); color:white; }
+    .poll-option.selected { background:var(--accent); color:white; border-color:var(--accent); }
+
+    /* ===== PROFILE ===== */
+    .profile-pic-container { display:flex; flex-direction:column; align-items:center; gap:8px; margin:12px 0; }
+    .profile-pic-container img { width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); }
+    .profile-pic-container input[type="file"] { display:none; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.5);
+      backdrop-filter:blur(3px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9998;
+      padding:20px;
+    }
+    .modal-overlay.show { display:flex; }
+    .modal-box {
+      background:var(--bg-card);
+      border-radius:var(--radius);
+      padding:24px;
+      max-width:600px;
+      width:100%;
+      max-height:80vh;
+      overflow-y:auto;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border-color);
+    }
+    .modal-box h2 { margin-bottom:16px; }
+    .modal-box .close-btn { float:right; font-size:24px; cursor:pointer; color:var(--text-muted); }
+
+    /* ===== DEVELOPER ===== */
+    .code-item {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 0;
+      border-bottom:1px solid var(--border-color);
+    }
+    .code-item .code { font-weight:600; font-family:monospace; }
+    .code-item .role-badge { background:var(--accent); color:white; padding:2px 12px; border-radius:20px; font-size:12px; }
+    .code-item .status { font-size:13px; }
+
+    /* ===== SWITCH ===== */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+    }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--border-color);
+      transition: 0.3s;
+      border-radius: 22px;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:480px) {
+      .card-grid { grid-template-columns:1fr; }
+      .member-grid { grid-template-columns:repeat(2,1fr); }
+      .page-title { font-size:20px; }
+      #welcomeOverlay .welcome-title { font-size: 28px; }
+      #welcomeOverlay .welcome-sub { font-size: 18px; }
+      .loading-logo i { font-size: 38px; }
+      .loading-logo span { font-size: 24px; }
+      .loading-progress { width: 200px; }
+    }
+    @media (min-width:769px) { .bottom-nav { display:none !important; } }
+  </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN OVERLAY ==================== -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <h1><i class="fas fa-school"></i> WEB KELAS 7.9 ⭐</h1>
+    <p>Masukkan kode akses dari pengurus kelas</p>
+    <div class="input-group">
+      <label>Kode Akses</label>
+      <input type="text" id="accessCodeInput" class="input-field" placeholder="Masukkan kode..." autofocus>
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="handleLogin()">Masuk</button>
+    <div id="loginError" style="color:var(--danger); margin-top:12px; font-size:14px;"></div>
+  </div>
+</div>
+
+<!-- ==================== LOADING SCREEN ==================== -->
+<div id="loadingOverlay">
+  <div class="loading-logo">
+    <i class="fas fa-school"></i>
+    <span>WEB <span class="accent">KELAS 7.9</span></span>
+  </div>
+  <div class="loading-text">
+    Memuat
+    <span class="dots">
+      <span>.</span><span>.</span><span>.</span>
+    </span>
+  </div>
+  <div class="loading-progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+  <div class="loading-percent" id="progressPercent">0%</div>
+</div>
+
+<!-- ==================== WELCOME OVERLAY ==================== -->
+<div id="welcomeOverlay">
+  <div class="welcome-title">SELAMAT DATANG DI WEB KELAS 7.9 ⭐</div>
+  <div class="welcome-sub">WEB INI DI BUAT OLEH ATHA 😎</div>
+  <div class="welcome-emoji">🚀</div>
+</div>
+
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div id="toastContainer"></div>
+
+<!-- ==================== SIDEBAR ==================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <i class="fas fa-school"></i>
+    <span>WEB <span style="color:var(--accent);">KELAS 7.9</span></span>
+  </div>
+  <div class="nav-item active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</div>
+  <div class="nav-item" data-page="chat" id="navChat"><i class="fas fa-comment-dots"></i> Chat <span class="badge" id="chatBadge">0</span></div>
+  <div class="nav-item" data-page="announcements" id="navAnnounce"><i class="fas fa-bullhorn"></i> Pengumuman <span class="badge" id="announceBadge">0</span></div>
+  <div class="nav-item" data-page="schedule"><i class="fas fa-calendar-alt"></i> Jadwal</div>
+  <div class="nav-item" data-page="assignments"><i class="fas fa-tasks"></i> Tugas</div>
+  <div class="nav-item" data-page="calendar"><i class="fas fa-calendar-day"></i> Kalender</div>
+  <div class="nav-item" data-page="members"><i class="fas fa-users"></i> Anggota</div>
+  <div class="nav-item" data-page="attendance"><i class="fas fa-clipboard-check"></i> Absensi</div>
+  <div class="nav-item" data-page="gallery"><i class="fas fa-images"></i> Galeri</div>
+  <div class="nav-item" data-page="polls"><i class="fas fa-poll"></i> Polling</div>
+  <div class="nav-item" data-page="notifications"><i class="fas fa-bell"></i> Notifikasi</div>
+  <div class="nav-item" data-page="settings"><i class="fas fa-cog"></i> Pengaturan</div>
+  <div class="nav-item" data-page="admin" id="navAdmin" style="display:none;"><i class="fas fa-user-cog"></i> Admin</div>
+  <div class="nav-item" data-page="developer" id="navDev" style="display:none;"><i class="fas fa-code"></i> Developer</div>
+  <div class="user-card">
+    <img id="sidebarAvatar" src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff&size=40" alt="avatar">
+    <div class="info">
+      <div class="name" id="sidebarName">User</div>
+      <div class="role" id="sidebarRole">Siswa</div>
+    </div>
+    <span class="online-dot"></span>
+  </div>
+</aside>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<div class="main-content">
+  <div class="page-container" id="pageContainer">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title"><i class="fas fa-home"></i> Dashboard</div>
+      <div id="greeting" style="font-size:20px; font-weight:600; margin-bottom:16px;">Selamat datang, User! 👋</div>
+      <div class="card-grid">
+        <div class="stat-card"><i class="fas fa-bullhorn"></i><div class="info"><div class="label">Pengumuman</div><div class="value" id="statAnnounce">0</div></div></div>
+        <div class="stat-card"><i class="fas fa-comment"></i><div class="info"><div class="label">Pesan</div><div class="value" id="statMessages">0</div></div></div>
+        <div class="stat-card"><i class="fas fa-tasks"></i><div class="info"><div class="label">Tugas Aktif</div><div class="value" id="statTasks">0</div></div></div>
+        <div class="stat-card"><i class="fas fa-users"></i><div class="info"><div class="label">Online</div><div class="value" id="statOnline">0</div></div></div>
+      </div>
+      <div class="card">
+        <div class="flex-between"><h3>📝 Quick Notes</h3><button class="btn-outline" style="padding:4px 12px;" onclick="saveNote()">Simpan</button></div>
+        <textarea id="quickNote" rows="3" class="input-field" placeholder="Tulis catatan cepat..." style="margin-top:8px;"></textarea>
+      </div>
+      <div class="card">
+        <h3>📢 Pengumuman Terbaru</h3>
+        <div id="dashboardAnnounceList">Tidak ada pengumuman.</div>
+      </div>
+      <div class="card">
+        <h3>📚 Pelajaran Berikutnya</h3>
+        <div id="nextLesson">Belum ada jadwal hari ini.</div>
+      </div>
+      <div style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px 0 10px 0; border-top:1px solid var(--border-color); margin-top:20px; font-weight:500;">
+        Web ini buatan ATHA ⭐
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="page" id="page-chat">
+      <div class="page-title">
+        <i class="fas fa-comment-dots"></i> Chat Kelas 7.9
+        <span style="margin-left:auto; display:flex; gap:12px; align-items:center; font-size:14px; font-weight:400;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <span>🔇 Bisukan</span>
+            <label class="switch">
+              <input type="checkbox" id="muteToggle" onchange="toggleMute()">
+              <span class="slider"></span>
+            </label>
+          </label>
+        </span>
+      </div>
+      <div class="card">
+        <div class="chat-toolbar">
+          <div class="chat-search">
+            <input type="text" id="chatSearchInput" placeholder="🔍 Cari pesan..." oninput="searchMessages(this.value)">
+            <button class="btn-outline btn-sm" onclick="clearSearch()">✕</button>
+          </div>
+          <button class="btn-outline btn-sm" onclick="exportChat()"><i class="fas fa-download"></i> Ekspor Chat</button>
+          <button class="btn-outline btn-sm" onclick="deleteMyMessages()"><i class="fas fa-trash-alt"></i> Hapus Semua Pesan Saya</button>
+          <span style="font-size:12px; color:var(--text-muted); margin-left:auto;" id="chatInfo">🤖 Bot aktif: menangkal kata kasar</span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter') sendMessage()">
+          <label class="file-label" title="Kirim Foto">
+            <i class="fas fa-paperclip"></i>
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)">
+          </label>
+          <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENGUMUMAN -->
+    <div class="page" id="page-announcements">
+      <div class="page-title"><i class="fas fa-bullhorn"></i> Pengumuman</div>
+      <div id="announcementList"></div>
+      <div id="announceForm" style="display:none;" class="card">
+        <h4>Buat Pengumuman</h4>
+        <input class="input-field" id="annTitle" placeholder="Judul" style="margin-bottom:8px;">
+        <textarea class="input-field" id="annContent" placeholder="Isi pengumuman..." rows="3" style="margin-bottom:8px;"></textarea>
+        <select class="input-field" id="annPriority" style="margin-bottom:8px;">
+          <option value="biasa">Biasa</option>
+          <option value="penting">Penting</option>
+          <option value="sangat_penting">Sangat Penting</option>
+        </select>
+        <button class="btn-primary" onclick="addAnnouncement()">Kirim</button>
+      </div>
+    </div>
+
+    <!-- JADWAL -->
+    <div class="page" id="page-schedule">
+      <div class="page-title"><i class="fas fa-calendar-alt"></i> Jadwal Pelajaran</div>
+      <div class="card">
+        <div class="flex-between">
+          <h3>Jadwal Mingguan</h3>
+          <div id="scheduleEditBtn" style="display:none;">
+            <button class="btn-outline" onclick="openScheduleModal()"><i class="fas fa-edit"></i> Edit Jadwal</button>
+          </div>
+        </div>
+        <table class="schedule-table" id="scheduleTable"></table>
+      </div>
+    </div>
+
+    <!-- TUGAS -->
+    <div class="page" id="page-assignments">
+      <div class="page-title"><i class="fas fa-tasks"></i> Tugas & PR</div>
+      <div id="assignmentList"></div>
+      <div id="taskForm" style="display:none;" class="card">
+        <h4>Tambah Tugas</h4>
+        <input class="input-field" id="taskTitle" placeholder="Judul" style="margin-bottom:8px;">
+        <input class="input-field" id="taskSubject" placeholder="Mata Pelajaran" style="margin-bottom:8px;">
+        <textarea class="input-field" id="taskDesc" placeholder="Deskripsi" rows="2" style="margin-bottom:8px;"></textarea>
+        <input class="input-field" id="taskDeadline" type="date" style="margin-bottom:8px;">
+        <button class="btn-primary" onclick="addTask()">Tambah</button>
+      </div>
+    </div>
+
+    <!-- KALENDER -->
+    <div class="page" id="page-calendar">
+      <div class="page-title"><i class="fas fa-calendar-day"></i> Kalender Kelas</div>
+      <div class="card" id="calendarContainer">
+        <div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center;"></div>
+        <div id="calendarEvents" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- ANGGOTA -->
+    <div class="page" id="page-members">
+      <div class="page-title"><i class="fas fa-users"></i> Anggota Kelas</div>
+      <input class="input-field" id="memberSearch" placeholder="Cari anggota..." style="margin-bottom:16px;" oninput="filterMembers()">
+      <div class="member-grid" id="memberGrid"></div>
+    </div>
+
+    <!-- ABSENSI -->
+    <div class="page" id="page-attendance">
+      <div class="page-title"><i class="fas fa-clipboard-check"></i> Absensi</div>
+      <div class="card">
+        <div class="flex-between"><h3>Sesi Absensi Hari Ini</h3><span id="attendanceStatus">Belum dibuka</span></div>
+        <div id="attendanceForm">
+          <p>Pilih status kehadiran:</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin:12px 0;">
+            <button class="btn-outline" onclick="setAttendance('hadir')">✅ Hadir</button>
+            <button class="btn-outline" onclick="setAttendance('izin')">🟡 Izin</button>
+            <button class="btn-outline" onclick="setAttendance('sakit')">🔵 Sakit</button>
+            <button class="btn-outline" onclick="setAttendance('tidak_hadir')">🔴 Tidak Hadir</button>
+          </div>
+          <div id="attendanceResult"></div>
+        </div>
+        <div id="attendanceRekap" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- GALERI -->
+    <div class="page" id="page-gallery">
+      <div class="page-title"><i class="fas fa-images"></i> Galeri Kelas</div>
+      <div class="card-grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- POLLING -->
+    <div class="page" id="page-polls">
+      <div class="page-title"><i class="fas fa-poll"></i> Polling</div>
+      <div id="pollList"></div>
+      <div id="pollForm" style="display:none;" class="card">
+        <h4>Buat Polling</h4>
+        <input class="input-field" id="pollQuestion" placeholder="Pertanyaan" style="margin-bottom:8px;">
+        <input class="input-field" id="pollOption1" placeholder="Pilihan 1" style="margin-bottom:8px;">
+        <input class="input-field" id="pollOption2" placeholder="Pilihan 2" style="margin-bottom:8px;">
+        <input class="input-field" id="pollOption3" placeholder="Pilihan 3 (opsional)" style="margin-bottom:8px;">
+        <button class="btn-primary" onclick="addPoll()">Buat Polling</button>
+      </div>
+    </div>
+
+    <!-- NOTIFIKASI -->
+    <div class="page" id="page-notifications">
+      <div class="page-title"><i class="fas fa-bell"></i> Notifikasi</div>
+      <div id="notificationList"></div>
+    </div>
+
+    <!-- PENGATURAN -->
+    <div class="page" id="page-settings">
+      <div class="page-title"><i class="fas fa-cog"></i> Pengaturan</div>
+      <div class="card">
+        <h3>👤 Ubah Profil</h3>
+        <div class="profile-pic-container">
+          <img id="profilePreview" src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff&size=100" alt="Foto Profil">
+          <label for="profilePicInput" class="btn-outline" style="cursor:pointer;">Ganti Foto</label>
+          <input type="file" id="profilePicInput" accept="image/*" onchange="previewProfilePic(event)">
+        </div>
+        <div class="input-group" style="margin-bottom:12px;">
+          <label>Nama Panggilan</label>
+          <input type="text" id="editNickname" class="input-field" placeholder="Nama panggilan baru">
+        </div>
+        <button class="btn-primary" onclick="updateProfile()">Simpan Perubahan</button>
+        <hr style="margin:20px 0; border-color:var(--border-color);">
+        <div class="flex-between"><span>🌙 Dark Mode</span><input type="checkbox" id="darkToggle" onchange="toggleDarkMode()"></div>
+        <hr style="margin:12px 0; border-color:var(--border-color);">
+        <div class="flex-between"><span>🔔 Notifikasi</span><input type="checkbox" id="notifToggle" checked></div>
+        <hr style="margin:12px 0; border-color:var(--border-color);">
+        <div class="flex-between"><span>🔊 Suara Notifikasi</span><input type="checkbox" id="soundToggle" checked></div>
+        <hr style="margin:12px 0; border-color:var(--border-color);">
+        <button class="btn-outline" onclick="logout()" style="color:var(--danger); border-color:var(--danger);">🚪 Keluar</button>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page" id="page-admin">
+      <div class="page-title"><i class="fas fa-user-cog"></i> Dashboard Pengurus</div>
+      <div class="card">
+        <h3>⚙️ Kelola Kelas</h3>
+        <p>Anda memiliki akses untuk mengelola pengumuman, tugas, jadwal, polling, absensi, dan moderasi chat.</p>
+        <button class="btn-primary" onclick="alert('Fungsi admin terintegrasi di halaman masing-masing')">Buka Panel</button>
+      </div>
+    </div>
+
+    <!-- DEVELOPER -->
+    <div class="page" id="page-developer">
+      <div class="page-title"><i class="fas fa-code"></i> Dashboard Developer</div>
+      <div class="card" style="border:2px solid var(--accent);">
+        <h3 style="color:var(--accent);">🔑 Buat Kode Akses Baru</h3>
+        <p style="margin-bottom:12px;">Isi kode dan pilih role, lalu klik <strong>Buat Kode</strong>.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input class="input-field" id="newCode" placeholder="Kode baru, misal: KLS79-1234" style="flex:2; min-width:160px;">
+          <select class="input-field" id="codeRole" style="flex:1; min-width:120px;">
+            <option value="siswa">Siswa</option>
+            <option value="ketua">Ketua</option>
+            <option value="wakil">Wakil</option>
+            <option value="sekretaris">Sekretaris</option>
+            <option value="bendahara">Bendahara</option>
+            <option value="keamanan">Keamanan</option>
+            <option value="kebersihan">Kebersihan</option>
+            <option value="developer">Developer</option>
+          </select>
+          <button class="btn-primary" onclick="generateCode()" style="white-space:nowrap;"><i class="fas fa-plus-circle"></i> Buat Kode</button>
+        </div>
+        <div id="codeCreationMsg" style="margin-top:8px; font-weight:500;"></div>
+      </div>
+      <div class="card">
+        <h3>📋 Daftar Kode Akses</h3>
+        <div id="codeList"></div>
+      </div>
+      <div class="card">
+        <h3>👤 Kelola Akun</h3>
+        <button class="btn-outline" onclick="alert('Fungsi hapus akun (simulasi)')">Hapus Akun</button>
+        <button class="btn-outline" onclick="alert('Lihat aktivitas sistem')">Aktivitas</button>
+      </div>
+    </div>
+
+  </div> <!-- page-container -->
+</div> <!-- main-content -->
+
+<!-- ==================== BOTTOM NAV ==================== -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="nav-item active" data-page="dashboard"><i class="fas fa-home"></i><span>Beranda</span></div>
+  <div class="nav-item" data-page="chat" id="bottomChat"><i class="fas fa-comment-dots"></i><span>Chat</span><span class="badge" id="bottomChatBadge">0</span></div>
+  <div class="nav-item" data-page="announcements" id="bottomAnnounce"><i class="fas fa-bullhorn"></i><span>Info</span><span class="badge" id="bottomAnnounceBadge">0</span></div>
+  <div class="nav-item" data-page="schedule"><i class="fas fa-calendar-alt"></i><span>Jadwal</span></div>
+  <div class="nav-item" data-page="settings"><i class="fas fa-user"></i><span>Profil</span></div>
+  <div class="nav-item" data-page="developer" id="navDevBottom" style="display:none;"><i class="fas fa-code"></i><span>Dev</span></div>
+</nav>
+
+<!-- ==================== MODAL EDIT JADWAL ==================== -->
+<div class="modal-overlay" id="scheduleModal">
+  <div class="modal-box">
+    <span class="close-btn" onclick="closeScheduleModal()">&times;</span>
+    <h2>✏️ Edit Jadwal</h2>
+    <div id="scheduleEditor"></div>
+    <button class="btn-primary" onclick="saveSchedule()" style="margin-top:12px;">Simpan Perubahan</button>
+  </div>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+  // ============================================================
+  // DATA STORE (localStorage)
+  // ============================================================
+  const DB = {
+    get(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; } },
+    set(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+  };
+
+  // Inisialisasi data default
+  if (!localStorage.getItem('messages')) {
+    DB.set('messages', [
+      { id: 1, sender: 'Guru', content: 'Selamat datang di kelas 7.9! 😊', time: new Date(Date.now()-3600000).toISOString(), self: false, replyTo: null, deleted: false, reactions: {}, pinned: false, image: null },
+      { id: 2, sender: 'Ketua', content: 'Jangan lupa tugas matematika minggu ini.', time: new Date(Date.now()-1800000).toISOString(), self: false, replyTo: null, deleted: false, reactions: {}, pinned: false, image: null },
+    ]);
+  }
+  if (!localStorage.getItem('announcements')) {
+    DB.set('announcements', [
+      { id: 1, title: 'HALLO SELAMAT DATANG DI WEB KELAS 7.9 ⭐', content: 'Selamat bergabung di portal digital kelas 7.9!', author: 'Admin', time: new Date().toISOString(), priority: 'penting' },
+    ]);
+  }
+  if (!localStorage.getItem('tasks')) {
+    DB.set('tasks', [
+      { id: 1, title: 'PR Matematika', subject: 'Matematika', desc: 'Kerjakan soal no 1-5', deadline: '2026-08-20', status: 'active' },
+      { id: 2, title: 'Esai Bahasa Indonesia', subject: 'Bahasa', desc: 'Tema: lingkungan', deadline: '2026-08-25', status: 'active' },
+    ]);
+  }
+  if (!localStorage.getItem('schedule')) {
+    DB.set('schedule', [
+      { day: 'Senin', subject: 'Matematika', teacher: 'Bu Siti', time: '07:30-08:30', room: '301' },
+      { day: 'Senin', subject: 'IPA', teacher: 'Pak Budi', time: '08:45-09:45', room: '302' },
+      { day: 'Selasa', subject: 'Bahasa Indonesia', teacher: 'Bu Ani', time: '07:30-08:30', room: '303' },
+      { day: 'Rabu', subject: 'IPS', teacher: 'Pak Joko', time: '09:00-10:00', room: '304' },
+      { day: 'Kamis', subject: 'Bahasa Inggris', teacher: 'Bu Rina', time: '07:30-08:30', room: '305' },
+      { day: 'Jumat', subject: 'PJOK', teacher: 'Pak Eko', time: '08:00-09:00', room: 'Lapangan' },
+    ]);
+  }
+  if (!localStorage.getItem('members')) {
+    DB.set('members', [
+      { id: 1, name: 'Ahmad Fauzi', nickname: 'Ahmad', role: 'siswa', avatar: 'https://ui-avatars.com/api/?name=Ahmad&background=random', lastActive: Date.now() },
+      { id: 2, name: 'Siti Nurhaliza', nickname: 'Siti', role: 'ketua', avatar: 'https://ui-avatars.com/api/?name=Siti&background=random', lastActive: Date.now() },
+      { id: 3, name: 'Budi Santoso', nickname: 'Budi', role: 'wakil', avatar: 'https://ui-avatars.com/api/?name=Budi&background=random', lastActive: Date.now() },
+      { id: 4, name: 'Dewi Lestari', nickname: 'Dewi', role: 'sekretaris', avatar: 'https://ui-avatars.com/api/?name=Dewi&background=random', lastActive: Date.now() },
+      { id: 5, name: 'Rizky Ramadhan', nickname: 'Rizky', role: 'siswa', avatar: 'https://ui-avatars.com/api/?name=Rizky&background=random', lastActive: Date.now() },
+    ]);
+  }
+  if (!localStorage.getItem('polls')) {
+    DB.set('polls', [
+      { id: 1, question: 'Besok mau bawa makanan apa?', options: ['Pizza', 'Mie', 'Ayam', 'Lainnya'], votes: {}, createdBy: 'Ketua', active: true },
+    ]);
+  }
+  if (!localStorage.getItem('attendance')) {
+    DB.set('attendance', { records: [], sessionOpen: false });
+  }
+  if (!localStorage.getItem('gallery')) {
+    DB.set('gallery', [
+      { id: 1, title: 'Kegiatan Class Meeting', image: 'https://picsum.photos/seed/class/400/300', date: '2026-07-10' },
+      { id: 2, title: 'Belajar Kelompok', image: 'https://picsum.photos/seed/study/400/300', date: '2026-07-05' },
+    ]);
+  }
+  if (!localStorage.getItem('notifications')) {
+    DB.set('notifications', [
+      { id: 1, title: 'Pengumuman baru', content: 'Selamat datang di web kelas 7.9', link: '#announcements', read: false, time: new Date().toISOString() },
+    ]);
+  }
+  if (!localStorage.getItem('codes')) {
+    DB.set('codes', [
+      { code: 'DEV-9999', role: 'developer', active: true },
+    ]);
+  }
+  if (!localStorage.getItem('quickNotes')) {
+    DB.set('quickNotes', {});
+  }
+  if (!localStorage.getItem('muteStatus')) {
+    DB.set('muteStatus', {});
+  }
+
+  // ============================================================
+  // STATE GLOBAL
+  // ============================================================
+  let currentUser = null;
+  let currentPage = 'dashboard';
+  let unreadChatCount = 0;
+  let unreadAnnounceCount = 0;
+  let replyTarget = null;
+  let searchQuery = '';
+  let pendingImage = null;
+
+  const KATA_KASAR = ['kasar', 'anjing', 'babi', 'tolol', 'bego', 'goblok', 'kampret', 'setan', 'brengsek', 'memek', 'kontol', 'pepek', 'ngentot', 'jancok', 'asw', 'asu', 'sial', 'bangke', 'tai', 'njing', 'peler', 'tempik', 'keparat'];
+  const EMOJIS = ['👍', '❤️', '😂', '🙏'];
+
+  // ============================================================
+  // FUNGSI LOADING PROGRESS
+  // ============================================================
+  function animateProgress(duration, callback) {
+    const bar = document.getElementById('progressBar');
+    const percent = document.getElementById('progressPercent');
+    let startTime = null;
+    function update(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const value = Math.round(progress * 100);
+      bar.style.width = value + '%';
+      percent.textContent = value + '%';
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        if (callback) callback();
+      }
+    }
+    requestAnimationFrame(update);
+  }
+
+  // ============================================================
+  // FUNGSI LOGIN + LOADING + WELCOME
+  // ============================================================
+  function showWelcomeAndInit() {
+    const welcome = document.getElementById('welcomeOverlay');
+    welcome.classList.add('show');
+    setTimeout(() => {
+      welcome.classList.remove('show');
+      initApp();
+    }, 1800);
+  }
+
+  function handleLogin() {
+    const code = document.getElementById('accessCodeInput').value.trim();
+    const codes = DB.get('codes', []);
+    const found = codes.find(c => c.code === code && c.active);
+    if (!found) {
+      document.getElementById('loginError').textContent = 'Kode akses tidak valid atau sudah dinonaktifkan.';
+      return;
+    }
+    const loading = document.getElementById('loadingOverlay');
+    loading.classList.add('show');
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('progressPercent').textContent = '0%';
+
+    animateProgress(1200, () => {
+      setTimeout(() => {
+        let users = DB.get('users', []);
+        let user = users.find(u => u.code === code);
+        if (!user) {
+          const name = prompt('Masukkan nama lengkap:') || 'User';
+          const nickname = prompt('Nama panggilan:') || name;
+          const role = found.role;
+          const newUser = {
+            id: Date.now(),
+            fullName: name,
+            nickname: nickname,
+            role: role,
+            code: code,
+            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(nickname)}&background=4f46e5&color=fff&size=100`,
+            lastActive: Date.now()
+          };
+          users.push(newUser);
+          DB.set('users', users);
+          let members = DB.get('members', []);
+          members.push({
+            id: newUser.id,
+            name: name,
+            nickname: nickname,
+            role: role,
+            avatar: newUser.avatar,
+            lastActive: Date.now()
+          });
+          DB.set('members', members);
+          user = newUser;
+        } else {
+          user.lastActive = Date.now();
+          let members = DB.get('members', []);
+          const m = members.find(mem => mem.id === user.id);
+          if (m) m.lastActive = Date.now();
+          DB.set('members', members);
+          DB.set('users', users);
+        }
+        currentUser = user;
+        localStorage.setItem('currentUserId', user.id);
+        document.getElementById('loginOverlay').classList.add('hidden');
+        loading.classList.remove('show');
+        showWelcomeAndInit();
+      }, 300);
+    });
+  }
+
+  // ============================================================
+  // AUTO-LOGIN
+  // ============================================================
+  function autoLogin() {
+    const userId = localStorage.getItem('currentUserId');
+    if (!userId) return false;
+    const users = DB.get('users', []);
+    const user = users.find(u => u.id == userId);
+    if (!user) return false;
+    currentUser = user;
+    user.lastActive = Date.now();
+    DB.set('users', users);
+    let members = DB.get('members', []);
+    const m = members.find(mem => mem.id === user.id);
+    if (m) m.lastActive = Date.now();
+    DB.set('members', members);
+    document.getElementById('loginOverlay').classList.add('hidden');
+    const loading = document.getElementById('loadingOverlay');
+    loading.classList.add('show');
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('progressPercent').textContent = '0%';
+    animateProgress(800, () => {
+      setTimeout(() => {
+        loading.classList.remove('show');
+        showWelcomeAndInit();
+      }, 200);
+    });
+    return true;
+  }
+
+  // ============================================================
+  // INISIALISASI APP
+  // ============================================================
+  function initApp() {
+    document.getElementById('sidebarName').textContent = currentUser.nickname;
+    document.getElementById('sidebarRole').textContent = currentUser.role;
+    document.getElementById('sidebarAvatar').src = currentUser.avatar;
+    document.getElementById('profilePreview').src = currentUser.avatar;
+    document.getElementById('editNickname').value = currentUser.nickname;
+
+    const hour = new Date().getHours();
+    let greet = 'Selamat malam 🌙';
+    if (hour < 12) greet = 'Selamat pagi ☀️';
+    else if (hour < 16) greet = 'Selamat siang 🌤️';
+    else if (hour < 19) greet = 'Selamat sore 🌅';
+    document.getElementById('greeting').textContent = `Selamat datang, ${currentUser.nickname}! 👋`;
+
+    const adminRoles = ['ketua','wakil','sekretaris','bendahara','keamanan','kebersihan','developer','admin'];
+    if (adminRoles.includes(currentUser.role)) {
+      document.getElementById('navAdmin').style.display = 'flex';
+      document.getElementById('scheduleEditBtn').style.display = 'block';
+    }
+    if (currentUser.role === 'developer' || currentUser.role === 'admin') {
+      document.getElementById('navDev').style.display = 'flex';
+      document.getElementById('navDevBottom').style.display = 'flex';
+    }
+    if (adminRoles.includes(currentUser.role)) {
+      document.getElementById('announceForm').style.display = 'block';
+      document.getElementById('taskForm').style.display = 'block';
+      document.getElementById('pollForm').style.display = 'block';
+    }
+
+    const notes = DB.get('quickNotes', {});
+    document.getElementById('quickNote').value = notes[currentUser.id] || '';
+
+    const muteStatus = DB.get('muteStatus', {});
+    if (muteStatus[currentUser.id]) {
+      document.getElementById('muteToggle').checked = true;
+    }
+
+    unreadChatCount = 0;
+    unreadAnnounceCount = 0;
+    updateBadges();
+
+    renderAll();
+    document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+      el.addEventListener('click', function() {
+        const page = this.dataset.page;
+        if (page === 'admin' && !adminRoles.includes(currentUser.role)) return;
+        if (page === 'developer' && !['developer','admin'].includes(currentUser.role)) return;
+        navigateTo(page);
+        if (page === 'chat') {
+          unreadChatCount = 0;
+          updateBadges();
+        }
+        if (page === 'announcements') {
+          unreadAnnounceCount = 0;
+          updateBadges();
+        }
+      });
+    });
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark');
+      document.getElementById('darkToggle').checked = true;
+    }
+    updateNotificationBadge();
+  }
+
+  // ============================================================
+  // BADGE & TOAST
+  // ============================================================
+  function updateBadges() {
+    const chatBadge = document.getElementById('chatBadge');
+    const announceBadge = document.getElementById('announceBadge');
+    const bottomChatBadge = document.getElementById('bottomChatBadge');
+    const bottomAnnounceBadge = document.getElementById('bottomAnnounceBadge');
+
+    if (unreadChatCount > 0) {
+      chatBadge.textContent = unreadChatCount;
+      chatBadge.classList.add('show');
+      bottomChatBadge.textContent = unreadChatCount;
+      bottomChatBadge.classList.add('show');
+    } else {
+      chatBadge.classList.remove('show');
+      bottomChatBadge.classList.remove('show');
+    }
+
+    if (unreadAnnounceCount > 0) {
+      announceBadge.textContent = unreadAnnounceCount;
+      announceBadge.classList.add('show');
+      bottomAnnounceBadge.textContent = unreadAnnounceCount;
+      bottomAnnounceBadge.classList.add('show');
+    } else {
+      announceBadge.classList.remove('show');
+      bottomAnnounceBadge.classList.remove('show');
+    }
+  }
+
+  function showToast(title, body, type = '') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<div class="toast-title">${title}</div><div class="toast-body">${body}</div>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(60px)';
+      setTimeout(() => toast.remove(), 400);
+    }, 4000);
+  }
+
+  // ============================================================
+  // NAVIGASI
+  // ============================================================
+  function navigateTo(page) {
+    currentPage = page;
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById(`page-${page}`);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+      el.classList.toggle('active', el.dataset.page === page);
+    });
+    if (page === 'chat') renderChat();
+    if (page === 'announcements') renderAnnouncements();
+    if (page === 'assignments') renderTasks();
+    if (page === 'schedule') renderSchedule();
+    if (page === 'members') renderMembers();
+    if (page === 'gallery') renderGallery();
+    if (page === 'polls') renderPolls();
+    if (page === 'notifications') renderNotifications();
+    if (page === 'calendar') renderCalendar();
+    if (page === 'attendance') renderAttendance();
+    if (page === 'dashboard') updateDashboard();
+    if (page === 'developer') renderCodes();
+  }
+
+  // ============================================================
+  // RENDER FUNGSI
+  // ============================================================
+
+  function updateDashboard() {
+    const ann = DB.get('announcements', []);
+    const msgs = DB.get('messages', []);
+    const tasks = DB.get('tasks', []);
+    document.getElementById('statAnnounce').textContent = ann.length;
+    document.getElementById('statMessages').textContent = msgs.length;
+    document.getElementById('statTasks').textContent = tasks.filter(t => t.status === 'active').length;
+    document.getElementById('statOnline').textContent = Math.floor(Math.random() * 8) + 2;
+
+    const list = document.getElementById('dashboardAnnounceList');
+    if (ann.length === 0) {
+      list.innerHTML = 'Tidak ada pengumuman.';
+    } else {
+      const latest = ann[ann.length - 1];
+      const title = latest.title;
+      if (title.length > 20 || title.toLowerCase().includes('selamat') || title.toLowerCase().includes('hallo')) {
+        list.innerHTML = `
+          <div class="marquee-container">
+            <span class="marquee-text">${title}</span>
+          </div>
+          <div style="margin-top:6px; font-size:13px; color:var(--text-muted);">${latest.content} • ${new Date(latest.time).toLocaleDateString()}</div>
+        `;
+      } else {
+        list.innerHTML = `
+          <div style="padding:8px 0; border-bottom:1px solid var(--border-color);"><strong>${title}</strong><br><small>${new Date(latest.time).toLocaleDateString()}</small></div>
+        `;
+      }
+    }
+
+    const today = new Date().toLocaleDateString('id-ID', { weekday: 'long' });
+    const sched = DB.get('schedule', []).filter(s => s.day === today);
+    if (sched.length) {
+      const next = sched[0];
+      document.getElementById('nextLesson').textContent = `${next.subject} - ${next.teacher} (${next.room}) ${next.time}`;
+    } else {
+      document.getElementById('nextLesson').textContent = 'Tidak ada jadwal hari ini.';
+    }
+  }
+
+  function saveNote() {
+    const note = document.getElementById('quickNote').value;
+    const notes = DB.get('quickNotes', {});
+    notes[currentUser.id] = note;
+    DB.set('quickNotes', notes);
+    showToast('✅', 'Catatan disimpan!');
+  }
+
+  // ============================================================
+  // CHAT
+  // ============================================================
+  function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      pendingImage = e.target.result;
+      showToast('📎', 'Gambar siap dikirim. Kirim pesan atau ketik teks.');
+      document.getElementById('fileInput').value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderChat() {
+    const container = document.getElementById('chatMessages');
+    let msgs = DB.get('messages', []);
+    const isMuted = DB.get('muteStatus', {})[currentUser.id] || false;
+
+    if (isMuted) {
+      msgs = msgs.filter(m => m.sender === currentUser.nickname || m.deleted);
+    }
+    msgs = msgs.filter(m => !m.deleted || (m.deleted && m.sender === currentUser.nickname));
+
+    const pinnedMsg = msgs.find(m => m.pinned);
+    let pinnedHtml = '';
+    if (pinnedMsg && !pinnedMsg.deleted) {
+      pinnedHtml = `<div class="msg pinned ${pinnedMsg.sender === currentUser.nickname ? 'self' : ''}">
+        <div class="pin-badge">📌 DISEMATKAN</div>
+        <div class="sender">${pinnedMsg.sender}</div>
+        ${renderMsgContent(pinnedMsg)}
+        <div class="time">${new Date(pinnedMsg.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+        ${renderMsgActions(pinnedMsg)}
+        ${renderReactions(pinnedMsg)}
+      </div>`;
+    }
+
+    if (searchQuery.trim() !== '') {
+      const q = searchQuery.toLowerCase();
+      msgs = msgs.filter(m => m.content.toLowerCase().includes(q) || m.sender.toLowerCase().includes(q));
+    }
+
+    const otherMsgs = msgs.filter(m => !m.pinned);
+    const msgsHtml = otherMsgs.map(m => {
+      const isSelf = m.sender === currentUser.nickname;
+      const deleted = m.deleted || false;
+      let replyHtml = '';
+      if (m.replyTo) {
+        const repliedMsg = DB.get('messages', []).find(msg => msg.id === m.replyTo);
+        if (repliedMsg && !repliedMsg.deleted) {
+          replyHtml = `<div class="reply-badge">↩️ Balasan: ${repliedMsg.sender}: ${repliedMsg.content.substring(0,30)}${repliedMsg.content.length>30?'...':''}</div>`;
+        }
+      }
+      const highlight = searchQuery.trim() !== '' && m.content.toLowerCase().includes(searchQuery.toLowerCase()) ? 'highlight' : '';
+      return `
+        <div class="msg ${isSelf ? 'self' : ''} ${deleted ? 'deleted' : ''} ${highlight}">
+          ${replyHtml}
+          <div class="sender">${m.sender}</div>
+          ${renderMsgContent(m)}
+          <div class="time">${new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+          ${renderMsgActions(m)}
+          ${renderReactions(m)}
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = pinnedHtml + msgsHtml;
+    if (container.scrollTop > container.scrollHeight - 800) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  function renderMsgContent(msg) {
+    let html = '';
+    if (msg.image) {
+      html += `<div><img src="${msg.image}" class="msg-image" onclick="window.open('${msg.image}','_blank')" alt="Gambar"></div>`;
+    }
+    if (msg.content) {
+      html += `<div>${msg.content}</div>`;
+    }
+    return html;
+  }
+
+  function renderMsgActions(msg) {
+    const isSelf = msg.sender === currentUser.nickname;
+    const canPin = ['ketua','wakil','sekretaris','bendahara','keamanan','kebersihan','developer','admin'].includes(currentUser.role);
+    let actions = '';
+    if (!msg.deleted) {
+      actions += `<button onclick="replyToMessage(${msg.id})"><i class="fas fa-reply"></i> Balas</button>`;
+      actions += `<button onclick="copyMessage(${msg.id})"><i class="fas fa-copy"></i> Salin</button>`;
+      if (isSelf) {
+        actions += `<button onclick="deleteMessage(${msg.id})"><i class="fas fa-trash-alt"></i> Hapus</button>`;
+      }
+      if (canPin) {
+        const pinLabel = msg.pinned ? '📌 Lepas' : '📌 Pin';
+        actions += `<button onclick="togglePin(${msg.id})">${pinLabel}</button>`;
+      }
+    }
+    return `<div class="msg-actions">${actions}</div>`;
+  }
+
+  function renderReactions(msg) {
+    const reactions = msg.reactions || {};
+    const emojiKeys = Object.keys(reactions);
+    if (emojiKeys.length === 0) return '';
+    const html = emojiKeys.map(emoji => {
+      const count = reactions[emoji].length;
+      const hasReacted = reactions[emoji].includes(currentUser.id);
+      return `<span onclick="toggleReaction(${msg.id}, '${emoji}')" style="${hasReacted ? 'background:var(--accent); color:white;' : ''}">${emoji} ${count}</span>`;
+    }).join(' ');
+    const emojiButtons = EMOJIS.map(e => `<span onclick="toggleReaction(${msg.id}, '${e}')" style="background:var(--bg-primary); padding:2px 6px; border-radius:12px; font-size:14px; cursor:pointer; border:1px solid var(--border-color);">${e}</span>`).join(' ');
+    return `<div class="reactions">${html} ${!msg.deleted ? emojiButtons : ''}</div>`;
+  }
+
+  // ============================================================
+  // FUNGSI CHAT
+  // ============================================================
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    let text = input.value.trim();
+    if (!text && !pendingImage) return;
+
+    if (text) {
+      let isKasar = false;
+      let kataDitemukan = '';
+      for (const kata of KATA_KASAR) {
+        if (text.toLowerCase().includes(kata)) {
+          isKasar = true;
+          kataDitemukan = kata;
+          break;
+        }
+      }
+      if (isKasar) {
+        showToast('🤖 Bot Penjaga Chat', `⚠️ Pesan mengandung kata kasar "${kataDitemukan}"! Pesan tidak dikirim.`, 'danger');
+        input.value = '';
+        pendingImage = null;
+        return;
+      }
+    }
+
+    let replyToId = null;
+    if (replyTarget) {
+      replyToId = replyTarget;
+      replyTarget = null;
+    }
+
+    const msgs = DB.get('messages', []);
+    const newMsg = {
+      id: Date.now(),
+      sender: currentUser.nickname,
+      content: text || '',
+      time: new Date().toISOString(),
+      self: true,
+      replyTo: replyToId,
+      deleted: false,
+      reactions: {},
+      pinned: false,
+      image: pendingImage || null
+    };
+    msgs.push(newMsg);
+    DB.set('messages', msgs);
+    input.value = '';
+    pendingImage = null;
+
+    let users = DB.get('users', []);
+    const u = users.find(usr => usr.id === currentUser.id);
+    if (u) { u.lastActive = Date.now(); DB.set('users', users); }
+    let members = DB.get('members', []);
+    const m = members.find(mem => mem.id === currentUser.id);
+    if (m) { m.lastActive = Date.now(); DB.set('members', members); }
+
+    renderChat();
+    const preview = text ? text.substring(0,40) : '📷 Gambar';
+    showToast('💬 Pesan baru', `${currentUser.nickname}: ${preview}${preview.length>40?'...':''}`);
+    if (currentPage !== 'chat') {
+      unreadChatCount++;
+      updateBadges();
+    }
+    const notifs = DB.get('notifications', []);
+    notifs.push({
+      id: Date.now(),
+      title: 'Pesan baru dari ' + currentUser.nickname,
+      content: preview,
+      link: '#chat',
+      read: false,
+      time: new Date().toISOString()
+    });
+    DB.set('notifications', notifs);
+    updateNotificationBadge();
+  }
+
+  function replyToMessage(msgId) {
+    const msgs = DB.get('messages', []);
+    const msg = msgs.find(m => m.id === msgId);
+    if (!msg || msg.deleted) return;
+    replyTarget = msgId;
+    const input = document.getElementById('chatInput');
+    input.value = `@${msg.sender}: `;
+    input.focus();
+    showToast('💬', `Membalas ${msg.sender}...`);
+  }
+
+  function deleteMessage(msgId) {
+    if (!confirm('Yakin hapus pesan ini?')) return;
+    let msgs = DB.get('messages', []);
+    const msg = msgs.find(m => m.id === msgId);
+    if (!msg || msg.sender !== currentUser.nickname) {
+      showToast('⚠️', 'Anda hanya bisa menghapus pesan sendiri!', 'danger');
+      return;
+    }
+    msg.deleted = true;
+    DB.set('messages', msgs);
+    renderChat();
+    showToast('🗑️', 'Pesan dihapus.');
+  }
+
+  function copyMessage(msgId) {
+    const msgs = DB.get('messages', []);
+    const msg = msgs.find(m => m.id === msgId);
+    if (!msg || msg.deleted) return;
+    const text = `${msg.sender}: ${msg.content}`;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋', 'Pesan disalin ke clipboard!');
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('📋', 'Pesan disalin!');
+    });
+  }
+
+  function togglePin(msgId) {
+    let msgs = DB.get('messages', []);
+    const msg = msgs.find(m => m.id === msgId);
+    if (!msg || msg.deleted) return;
+    if (msg.pinned) {
+      msg.pinned = false;
+      DB.set('messages', msgs);
+      showToast('📌', 'Pesan dilepas dari pin.');
+    } else {
+      msgs.forEach(m => m.pinned = false);
+      msg.pinned = true;
+      DB.set('messages', msgs);
+      showToast('📌', 'Pesan disematkan!');
+    }
+    renderChat();
+  }
+
+  function toggleReaction(msgId, emoji) {
+    let msgs = DB.get('messages', []);
+    const msg = msgs.find(m => m.id === msgId);
+    if (!msg || msg.deleted) return;
+    if (!msg.reactions) msg.reactions = {};
+    if (!msg.reactions[emoji]) msg.reactions[emoji] = [];
+    const idx = msg.reactions[emoji].indexOf(currentUser.id);
+    if (idx > -1) {
+      msg.reactions[emoji].splice(idx, 1);
+      if (msg.reactions[emoji].length === 0) delete msg.reactions[emoji];
+    } else {
+      msg.reactions[emoji].push(currentUser.id);
+    }
+    DB.set('messages', msgs);
+    renderChat();
+  }
+
+  function searchMessages(query) {
+    searchQuery = query;
+    renderChat();
+  }
+
+  function clearSearch() {
+    document.getElementById('chatSearchInput').value = '';
+    searchQuery = '';
+    renderChat();
+  }
+
+  function exportChat() {
+    const msgs = DB.get('messages', []);
+    const lines = msgs.filter(m => !m.deleted).map(m => {
+      const date = new Date(m.time).toLocaleString();
+      const imageInfo = m.image ? ' [Gambar]' : '';
+      return `[${date}] ${m.sender}: ${m.content}${imageInfo}`;
+    });
+    const text = '=== EKSPOR CHAT KELAS 7.9 ===\n\n' + lines.join('\n');
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chat_kelas79_${new Date().toISOString().slice(0,10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📥', 'Chat berhasil diekspor!');
+  }
+
+  function deleteMyMessages() {
+    if (!confirm('Hapus SEMUA pesan yang dikirim oleh akun Anda? Tindakan ini tidak bisa dibatalkan!')) return;
+    let msgs = DB.get('messages', []);
+    msgs = msgs.filter(m => m.sender !== currentUser.nickname);
+    DB.set('messages', msgs);
+    renderChat();
+    showToast('🧹', 'Semua pesan Anda telah dihapus.');
+  }
+
+  function toggleMute() {
+    const checked = document.getElementById('muteToggle').checked;
+    const muteStatus = DB.get('muteStatus', {});
+    muteStatus[currentUser.id] = checked;
+    DB.set('muteStatus', muteStatus);
+    showToast(checked ? '🔇' : '🔊', checked ? 'Chat global dibisukan. Hanya pesan Anda yang terlihat.' : 'Chat global tidak dibisukan.');
+    renderChat();
+  }
+
+  // ============================================================
+  // PENGUMUMAN
+  // ============================================================
+  function renderAnnouncements() {
+    const list = document.getElementById('announcementList');
+    const ann = DB.get('announcements', []);
+    if (ann.length === 0) {
+      list.innerHTML = '<div class="empty-state"><i class="fas fa-bullhorn"></i>Belum ada pengumuman.</div>';
+      return;
+    }
+    const canDelete = ['ketua','wakil','sekretaris','bendahara','keamanan','kebersihan','developer','admin'].includes(currentUser.role);
+    list.innerHTML = ann.map(a => `
+      <div class="card" style="border-left: 4px solid ${a.priority === 'sangat_penting' ? 'var(--danger)' : a.priority === 'penting' ? 'var(--warning)' : 'var(--accent)'};">
+        <div class="flex-between">
+          <h3>${a.title}</h3>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge-priority ${a.priority === 'biasa' ? 'badge-warning' : ''}">${a.priority.toUpperCase()}</span>
+            ${canDelete ? `<button class="btn-danger" onclick="deleteAnnouncement(${a.id})">Hapus</button>` : ''}
+          </div>
+        </div>
+        <p>${a.content}</p>
+        <small style="color:var(--text-muted);">Oleh ${a.author} • ${new Date(a.time).toLocaleDateString()}</small>
+      </div>
+    `).join('');
+  }
+
+  function addAnnouncement() {
+    const title = document.getElementById('annTitle').value.trim();
+    const content = document.getElementById('annContent').value.trim();
+    const priority = document.getElementById('annPriority').value;
+    if (!title || !content) return alert('Isi judul dan konten!');
+    const ann = DB.get('announcements', []);
+    ann.push({
+      id: Date.now(),
+      title, content,
+      author: currentUser.nickname,
+      time: new Date().toISOString(),
+      priority
+    });
+    DB.set('announcements', ann);
+    document.getElementById('annTitle').value = '';
+    document.getElementById('annContent').value = '';
+    renderAnnouncements();
+    updateDashboard();
+    showToast('📢 Pengumuman baru', `${title} - ${content.substring(0,40)}${content.length>40?'...':''}`);
+    if (currentPage !== 'announcements') {
+      unreadAnnounceCount++;
+      updateBadges();
+    }
+    const notifs = DB.get('notifications', []);
+    notifs.push({ id: Date.now(), title: 'Pengumuman baru: ' + title, content: content.substring(0,50), link: '#announcements', read: false, time: new Date().toISOString() });
+    DB.set('notifications', notifs);
+    updateNotificationBadge();
+  }
+
+  function deleteAnnouncement(id) {
+    if (!confirm('Yakin hapus pengumuman ini?')) return;
+    let ann = DB.get('announcements', []);
+    ann = ann.filter(a => a.id !== id);
+    DB.set('announcements', ann);
+    renderAnnouncements();
+    updateDashboard();
+  }
+
+  // ============================================================
+  // JADWAL
+  // ============================================================
+  function renderSchedule() {
+    const sched = DB.get('schedule', []);
+    const days = ['Senin','Selasa','Rabu','Kamis','Jumat'];
+    let html = '';
+    days.forEach(day => {
+      const items = sched.filter(s => s.day === day);
+      html += `<tr><th colspan="4" style="background:var(--bg-primary); padding:8px;">${day}</th></tr>`;
+      if (items.length === 0) html += `<tr><td colspan="4" style="color:var(--text-muted);">Tidak ada jadwal</td></tr>`;
+      else {
+        items.forEach(s => {
+          html += `<tr><td>${s.subject}</td><td>${s.teacher}</td><td>${s.time}</td><td>${s.room || '-'}</td></tr>`;
+        });
+      }
+    });
+    document.getElementById('scheduleTable').innerHTML = `
+      <thead><tr><th>Pelajaran</th><th>Guru</th><th>Jam</th><th>Ruangan</th></tr></thead>
+      <tbody>${html}</tbody>
+    `;
+  }
+
+  function openScheduleModal() {
+    document.getElementById('scheduleModal').classList.add('show');
+    const sched = DB.get('schedule', []);
+    const days = ['Senin','Selasa','Rabu','Kamis','Jumat'];
+    let html = '';
+    days.forEach(day => {
+      const items = sched.filter(s => s.day === day);
+      html += `<div style="margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
+        <h4 style="margin:8px 0;">${day}</h4>
+        <div id="scheduleDay-${day}">`;
+      if (items.length === 0) html += `<p style="color:var(--text-muted);">Belum ada jadwal</p>`;
+      else {
+        items.forEach((s, idx) => {
+          html += `<div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+            <input class="input-field" style="flex:2;" value="${s.subject}" placeholder="Mata pelajaran" data-day="${day}" data-index="${idx}" data-field="subject">
+            <input class="input-field" style="flex:1;" value="${s.teacher}" placeholder="Guru" data-day="${day}" data-index="${idx}" data-field="teacher">
+            <input class="input-field" style="flex:1;" value="${s.time}" placeholder="Jam (07:30-08:30)" data-day="${day}" data-index="${idx}" data-field="time">
+            <input class="input-field" style="flex:1;" value="${s.room || ''}" placeholder="Ruang" data-day="${day}" data-index="${idx}" data-field="room">
+            <button class="btn-danger" onclick="removeScheduleItem('${day}', ${idx})">✕</button>
+          </div>`;
+        });
+      }
+      html += `</div>
+        <button class="btn-outline" style="padding:4px 12px; font-size:12px;" onclick="addScheduleItem('${day}')">+ Tambah</button>
+      </div>`;
+    });
+    document.getElementById('scheduleEditor').innerHTML = html;
+  }
+
+  function addScheduleItem(day) {
+    const sched = DB.get('schedule', []);
+    sched.push({ day, subject: 'Baru', teacher: 'Guru', time: '07:30-08:30', room: '' });
+    DB.set('schedule', sched);
+    openScheduleModal();
+  }
+
+  function removeScheduleItem(day, index) {
+    let sched = DB.get('schedule', []);
+    const items = sched.filter(s => s.day === day);
+    if (index >= 0 && index < items.length) {
+      const toRemove = items[index];
+      sched = sched.filter(s => s !== toRemove);
+      DB.set('schedule', sched);
+      openScheduleModal();
+    }
+  }
+
+  function saveSchedule() {
+    const days = ['Senin','Selasa','Rabu','Kamis','Jumat'];
+    const rebuilt = [];
+    days.forEach(day => {
+      const container = document.getElementById(`scheduleDay-${day}`);
+      if (!container) return;
+      const rowDivs = container.querySelectorAll('div[style*="display:flex"]');
+      rowDivs.forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        if (inputs.length >= 3) {
+          const subject = inputs[0].value.trim();
+          const teacher = inputs[1].value.trim();
+          const time = inputs[2].value.trim();
+          const room = inputs[3] ? inputs[3].value.trim() : '';
+          if (subject && teacher && time) {
+            rebuilt.push({ day, subject, teacher, time, room });
+          }
+        }
+      });
+    });
+    DB.set('schedule', rebuilt);
+    closeScheduleModal();
+    renderSchedule();
+    updateDashboard();
+    showToast('✅', 'Jadwal berhasil diperbarui!');
+  }
+
+  function closeScheduleModal() {
+    document.getElementById('scheduleModal').classList.remove('show');
+  }
+
+  // ============================================================
+  // TUGAS
+  // ============================================================
+  function renderTasks() {
+    const list = document.getElementById('assignmentList');
+    const tasks = DB.get('tasks', []);
+    if (tasks.length === 0) {
+      list.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i>Belum ada tugas.</div>';
+      return;
+    }
+    const now = new Date();
+    list.innerHTML = tasks.map(t => {
+      const deadline = new Date(t.deadline);
+      const diff = (deadline - now) / (1000*60*60*24);
+      let statusLabel = '🟢 Masih lama';
+      if (diff < 0) statusLabel = '⚫ Sudah lewat';
+      else if (diff < 1) statusLabel = '🔴 Deadline hari ini';
+      else if (diff < 3) statusLabel = '🟡 Segera dikumpulkan';
+      return `
+        <div class="card">
+          <div class="flex-between"><h3>${t.title}</h3><span>${statusLabel}</span></div>
+          <p>${t.desc || ''}</p>
+          <small style="color:var(--text-muted);">Mapel: ${t.subject} • Deadline: ${new Date(t.deadline).toLocaleDateString()}</small>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addTask() {
+    const title = document.getElementById('taskTitle').value.trim();
+    const subject = document.getElementById('taskSubject').value.trim();
+    const desc = document.getElementById('taskDesc').value.trim();
+    const deadline = document.getElementById('taskDeadline').value;
+    if (!title || !subject || !deadline) return alert('Isi semua field!');
+    const tasks = DB.get('tasks', []);
+    tasks.push({ id: Date.now(), title, subject, desc, deadline, status: 'active' });
+    DB.set('tasks', tasks);
+    document.getElementById('taskTitle').value = '';
+    document.getElementById('taskSubject').value = '';
+    document.getElementById('taskDesc').value = '';
+    document.getElementById('taskDeadline').value = '';
+    renderTasks();
+    updateDashboard();
+    showToast('📝', 'Tugas baru ditambahkan!');
+  }
+
+  // ============================================================
+  // KALENDER
+  // ============================================================
+  function renderCalendar() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const grid = document.getElementById('calendarGrid');
+    let html = '<div style="font-weight:600;">Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>';
+    for (let i=0; i<firstDay; i++) html += '<div></div>';
+    for (let d=1; d<=daysInMonth; d++) {
+      const isToday = (d === now.getDate() && month === now.getMonth() && year === now.getFullYear());
+      html += `<div style="padding:8px; border-radius:8px; background:${isToday ? 'var(--accent)' : 'transparent'}; color:${isToday ? 'white' : 'inherit'};">${d}</div>`;
+    }
+    grid.innerHTML = html;
+    const events = DB.get('events', []) || [];
+    const todayEvents = events.filter(e => {
+      const ed = new Date(e.event_date);
+      return ed.getDate() === now.getDate() && ed.getMonth() === now.getMonth() && ed.getFullYear() === now.getFullYear();
+    });
+    const container = document.getElementById('calendarEvents');
+    if (todayEvents.length === 0) container.innerHTML = '<p style="color:var(--text-muted);">Tidak ada kegiatan hari ini.</p>';
+    else {
+      container.innerHTML = todayEvents.map(e => `<div class="card">📌 ${e.title} - ${e.description || ''}</div>`).join('');
+    }
+  }
+
+  // ============================================================
+  // ANGGOTA
+  // ============================================================
+  function renderMembers() {
+    const members = DB.get('members', []);
+    const grid = document.getElementById('memberGrid');
+    const now = Date.now();
+    grid.innerHTML = members.map(m => {
+      const lastActive = m.lastActive || 0;
+      const diff = Math.floor((now - lastActive) / 60000);
+      let statusText = '🟢 Online sekarang';
+      if (diff > 5) {
+        if (diff < 60) statusText = `🕒 Terakhir aktif ${diff} menit lalu`;
+        else if (diff < 1440) statusText = `🕒 Terakhir aktif ${Math.floor(diff/60)} jam lalu`;
+        else statusText = `🕒 Terakhir aktif ${Math.floor(diff/1440)} hari lalu`;
+      }
+      return `
+        <div class="member-card">
+          <img src="${m.avatar}" alt="${m.nickname}">
+          <div class="name">${m.nickname}</div>
+          <div class="role">${m.name}</div>
+          <span class="badge">${m.role.toUpperCase()}</span>
+          <div class="last-active">${statusText}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterMembers() {
+    const q = document.getElementById('memberSearch').value.toLowerCase();
+    const members = DB.get('members', []);
+    const grid = document.getElementById('memberGrid');
+    const now = Date.now();
+    const filtered = members.filter(m => m.nickname.toLowerCase().includes(q) || m.name.toLowerCase().includes(q));
+    grid.innerHTML = filtered.map(m => {
+      const lastActive = m.lastActive || 0;
+      const diff = Math.floor((now - lastActive) / 60000);
+      let statusText = '🟢 Online sekarang';
+      if (diff > 5) {
+        if (diff < 60) statusText = `🕒 Terakhir aktif ${diff} menit lalu`;
+        else if (diff < 1440) statusText = `🕒 Terakhir aktif ${Math.floor(diff/60)} jam lalu`;
+        else statusText = `🕒 Terakhir aktif ${Math.floor(diff/1440)} hari lalu`;
+      }
+      return `
+        <div class="member-card">
+          <img src="${m.avatar}" alt="${m.nickname}">
+          <div class="name">${m.nickname}</div>
+          <div class="role">${m.name}</div>
+          <span class="badge">${m.role.toUpperCase()}</span>
+          <div class="last-active">${statusText}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ============================================================
+  // GALERI
+  // ============================================================
+  function renderGallery() {
+    const gallery = DB.get('gallery', []);
+    const grid = document.getElementById('galleryGrid');
+    grid.innerHTML = gallery.map(g => `
+      <div class="card" style="overflow:hidden;">
+        <img src="${g.image}" alt="${g.title}" style="width:100%; height:160px; object-fit:cover; border-radius:8px;">
+        <h4 style="margin-top:8px;">${g.title}</h4>
+        <small style="color:var(--text-muted);">${g.date || ''}</small>
+      </div>
+    `).join('');
+  }
+
+  // ============================================================
+  // POLLING
+  // ============================================================
+  function renderPolls() {
+    const polls = DB.get('polls', []);
+    const container = document.getElementById('pollList');
+    if (polls.length === 0) {
+      container.innerHTML = '<div class="empty-state"><i class="fas fa-poll"></i>Belum ada polling.</div>';
+      return;
+    }
+    container.innerHTML = polls.map(p => {
+      const totalVotes = Object.values(p.votes || {}).reduce((a,b) => a+b, 0);
+      const hasVoted = p.votes && p.votes[currentUser.id] !== undefined;
+      return `
+        <div class="card">
+          <h3>${p.question}</h3>
+          <div style="margin:8px 0;">
+            ${p.options.map((opt, idx) => {
+              const count = p.votes ? Object.values(p.votes).filter(v => v === idx).length : 0;
+              const pct = totalVotes ? Math.round(count/totalVotes*100) : 0;
+              const selected = hasVoted && p.votes[currentUser.id] === idx;
+              return `<div class="poll-option ${selected ? 'selected' : ''}" onclick="votePoll(${p.id}, ${idx})">
+                <span>${opt}</span>
+                <span>${count} suara (${pct}%)</span>
+              </div>`;
+            }).join('')}
+          </div>
+          <small style="color:var(--text-muted);">Total suara: ${totalVotes}</small>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function votePoll(pollId, optionIdx) {
+    const polls = DB.get('polls', []);
+    const poll = polls.find(p => p.id === pollId);
+    if (!poll) return;
+    if (poll.votes && poll.votes[currentUser.id] !== undefined) {
+      showToast('⚠️', 'Anda sudah memilih!', 'warning');
+      return;
+    }
+    if (!poll.votes) poll.votes = {};
+    poll.votes[currentUser.id] = optionIdx;
+    DB.set('polls', polls);
+    renderPolls();
+    showToast('✅', 'Suara berhasil dicatat!');
+  }
+
+  function addPoll() {
+    const q = document.getElementById('pollQuestion').value.trim();
+    const o1 = document.getElementById('pollOption1').value.trim();
+    const o2 = document.getElementById('pollOption2').value.trim();
+    const o3 = document.getElementById('pollOption3').value.trim();
+    if (!q || !o1 || !o2) return alert('Isi pertanyaan dan minimal 2 pilihan!');
+    const options = [o1, o2];
+    if (o3) options.push(o3);
+    const polls = DB.get('polls', []);
+    polls.push({
+      id: Date.now(),
+      question: q,
+      options: options,
+      votes: {},
+      createdBy: currentUser.nickname,
+      active: true
+    });
+    DB.set('polls', polls);
+    document.getElementById('pollQuestion').value = '';
+    document.getElementById('pollOption1').value = '';
+    document.getElementById('pollOption2').value = '';
+    document.getElementById('pollOption3').value = '';
+    renderPolls();
+    showToast('📊', 'Polling baru dibuat!');
+  }
+
+  // ============================================================
+  // ABSENSI
+  // ============================================================
+  function renderAttendance() {
+    const att = DB.get('attendance', { records: [], sessionOpen: false });
+    const status = document.getElementById('attendanceStatus');
+    status.textContent = att.sessionOpen ? '✅ Sesi dibuka' : '⛔ Belum dibuka';
+    const myRecord = att.records.find(r => r.userId === currentUser.id);
+    const result = document.getElementById('attendanceResult');
+    if (myRecord) result.innerHTML = `<p>Status Anda: <strong>${myRecord.status}</strong></p>`;
+    else if (att.sessionOpen) result.innerHTML = '<p>Silakan pilih status di atas.</p>';
+    else result.innerHTML = '<p>Sesi absensi belum dibuka oleh pengurus.</p>';
+
+    const adminRoles = ['ketua','wakil','sekretaris','bendahara','keamanan','kebersihan','developer','admin'];
+    if (adminRoles.includes(currentUser.role)) {
+      const rekap = document.getElementById('attendanceRekap');
+      const total = att.records.length;
+      const hadir = att.records.filter(r => r.status === 'hadir').length;
+      rekap.innerHTML = `<p>Rekap: Hadir ${hadir}, Izin ${att.records.filter(r=>r.status==='izin').length}, Sakit ${att.records.filter(r=>r.status==='sakit').length}, Tidak Hadir ${att.records.filter(r=>r.status==='tidak_hadir').length}</p>`;
+    } else {
+      document.getElementById('attendanceRekap').innerHTML = '';
+    }
+  }
+
+  function setAttendance(status) {
+    const att = DB.get('attendance', { records: [], sessionOpen: false });
+    if (!att.sessionOpen) return alert('Sesi absensi belum dibuka!');
+    att.records = att.records.filter(r => r.userId !== currentUser.id);
+    att.records.push({ userId: currentUser.id, status: status, time: new Date().toISOString() });
+    DB.set('attendance', att);
+    renderAttendance();
+    showToast('✅', `Status kehadiran: ${status}`);
+  }
+
+  // ============================================================
+  // NOTIFIKASI
+  // ============================================================
+  function renderNotifications() {
+    const notifs = DB.get('notifications', []);
+    const container = document.getElementById('notificationList');
+    if (notifs.length === 0) {
+      container.innerHTML = '<div class="empty-state"><i class="fas fa-bell-slash"></i>Tidak ada notifikasi.</div>';
+      return;
+    }
+    container.innerHTML = notifs.map(n => `
+      <div class="card" style="${n.read ? 'opacity:0.6;' : ''}">
+        <div class="flex-between"><strong>${n.title}</strong><span style="font-size:12px;">${new Date(n.time).toLocaleDateString()}</span></div>
+        <p>${n.content}</p>
+        <button class="btn-outline" style="padding:4px 12px; font-size:12px;" onclick="markNotifRead(${n.id})">Tandai dibaca</button>
+      </div>
+    `).join('');
+  }
+
+  function markNotifRead(id) {
+    const notifs = DB.get('notifications', []);
+    const n = notifs.find(x => x.id === id);
+    if (n) n.read = true;
+    DB.set('notifications', notifs);
+    renderNotifications();
+    updateNotificationBadge();
+  }
+
+  function updateNotificationBadge() {}
+
+  // ============================================================
+  // DEVELOPER
+  // ============================================================
+  function renderCodes() {
+    const codes = DB.get('codes', []);
+    const container = document.getElementById('codeList');
+    if (codes.length === 0) {
+      container.innerHTML = '<p style="color:var(--text-muted);">Belum ada kode akses.</p>';
+      return;
+    }
+    container.innerHTML = codes.map(c => `
+      <div class="code-item">
+        <div>
+          <span class="code">${c.code}</span>
+          <span class="role-badge">${c.role}</span>
+          <span class="status">${c.active ? '✅ aktif' : '❌ nonaktif'}</span>
+        </div>
+        <button class="btn-outline" style="padding:2px 12px;" onclick="toggleCode('${c.code}')">Toggle</button>
+      </div>
+    `).join('');
+  }
+
+  function generateCode() {
+    const code = document.getElementById('newCode').value.trim();
+    const role = document.getElementById('codeRole').value;
+    if (!code) {
+      document.getElementById('codeCreationMsg').innerHTML = '<span style="color:var(--danger);">Masukkan kode akses!</span>';
+      return;
+    }
+    const codes = DB.get('codes', []);
+    if (codes.find(c => c.code === code)) {
+      document.getElementById('codeCreationMsg').innerHTML = '<span style="color:var(--danger);">Kode sudah ada!</span>';
+      return;
+    }
+    codes.push({ code, role, active: true });
+    DB.set('codes', codes);
+    document.getElementById('newCode').value = '';
+    document.getElementById('codeCreationMsg').innerHTML = `<span style="color:var(--online);">✅ Kode ${code} dengan role ${role} berhasil dibuat!</span>`;
+    renderCodes();
+    setTimeout(() => {
+      document.getElementById('codeCreationMsg').innerHTML = '';
+    }, 3000);
+  }
+
+  function toggleCode(code) {
+    const codes = DB.get('codes', []);
+    const c = codes.find(x => x.code === code);
+    if (c) c.active = !c.active;
+    DB.set('codes', codes);
+    renderCodes();
+  }
+
+  // ============================================================
+  // UBAH PROFIL
+  // ============================================================
+  function previewProfilePic(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('profilePreview').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function updateProfile() {
+    const newNickname = document.getElementById('editNickname').value.trim();
+    if (!newNickname) return alert('Nama panggilan tidak boleh kosong.');
+    let users = DB.get('users', []);
+    const user = users.find(u => u.id === currentUser.id);
+    if (user) {
+      user.nickname = newNickname;
+      const previewSrc = document.getElementById('profilePreview').src;
+      if (previewSrc && previewSrc.startsWith('data:image')) {
+        user.avatar = previewSrc;
+      }
+      DB.set('users', users);
+      let members = DB.get('members', []);
+      const m = members.find(mem => mem.id === currentUser.id);
+      if (m) { m.nickname = newNickname; m.avatar = user.avatar; }
+      DB.set('members', members);
+      currentUser = user;
+      document.getElementById('sidebarName').textContent = user.nickname;
+      document.getElementById('sidebarAvatar').src = user.avatar;
+      document.getElementById('greeting').textContent = `Selamat datang, ${user.nickname}! 👋`;
+      showToast('✅', 'Profil berhasil diperbarui!');
+    }
+  }
+
+  // ============================================================
+  // DARK MODE
+  // ============================================================
+  function toggleDarkMode() {
+    const checked = document.getElementById('darkToggle').checked;
+    document.body.classList.toggle('dark', checked);
+    localStorage.setItem('darkMode', checked);
+  }
+
+  // ============================================================
+  // LOGOUT
+  // ============================================================
+  function logout() {
+    if (confirm('Yakin keluar?')) {
+      localStorage.removeItem('currentUserId');
+      location.reload();
+    }
+  }
+
+  // ============================================================
+  // RENDER ALL
+  // ============================================================
+  function renderAll() {
+    updateDashboard();
+    renderChat();
+    renderAnnouncements();
+    renderSchedule();
+    renderTasks();
+    renderMembers();
+    renderGallery();
+    renderPolls();
+    renderCalendar();
+    renderAttendance();
+    renderNotifications();
+    renderCodes();
+    navigateTo('dashboard');
+  }
+
+  // ============================================================
+  // AUTO-REFRESH CHAT & UPDATE LAST ACTIVE
+  // ============================================================
+  setInterval(() => {
+    if (currentPage === 'chat') renderChat();
+    if (currentUser) {
+      let users = DB.get('users', []);
+      const u = users.find(usr => usr.id === currentUser.id);
+      if (u) { u.lastActive = Date.now(); DB.set('users', users); }
+      let members = DB.get('members', []);
+      const m = members.find(mem => mem.id === currentUser.id);
+      if (m) { m.lastActive = Date.now(); DB.set('members', members); }
+    }
+  }, 30000);
+
+  // ============================================================
+  // INISIALISASI
+  // ============================================================
+  window.onload = function() {
+    if (!autoLogin()) {
+      // tetap di login
+    }
+  };
+</script>
+</body>
+</html>
